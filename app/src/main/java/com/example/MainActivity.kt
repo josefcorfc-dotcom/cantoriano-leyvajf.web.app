@@ -25,6 +25,9 @@ import androidx.compose.ui.platform.testTag
 import com.example.ui.theme.MyApplicationTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.graphicsLayer
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,9 +78,12 @@ fun NeurobinDashboardScreen() {
     topBar = {
       TopAppBar(
         title = {
-          Column {
-            Text("NEUROBIN ALEPH-Σ", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Text("NODO MX-SQ-3000 (SQ-3000_G6)", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BlinkingTelemetryDot(isSyncing = isSyncing)
+            Column {
+              Text("NEUROBIN ALEPH-Σ", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+              Text("NODO MX-SQ-3000 (SQ-3000_G6)", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
+            }
           }
         },
         actions = {
@@ -363,5 +369,29 @@ fun NeurobinDashboardScreen() {
       }
     }
   }
+}
+
+@Composable
+fun BlinkingTelemetryDot(isSyncing: Boolean) {
+  val infiniteTransition = rememberInfiniteTransition(label = "blinking_dot")
+  val alpha by infiniteTransition.animateFloat(
+    initialValue = 0.2f,
+    targetValue = 1f,
+    animationSpec = infiniteRepeatable(
+      animation = tween(durationMillis = 600, easing = LinearEasing),
+      repeatMode = RepeatMode.Reverse
+    ),
+    label = "dot_alpha"
+  )
+
+  val dotColor = if (isSyncing) Color(0xFFFFC107) else Color(0xFF4CAF50)
+
+  Box(
+    modifier = Modifier
+      .size(12.dp)
+      .graphicsLayer(alpha = alpha)
+      .background(dotColor, shape = CircleShape)
+      .testTag("telemetry_blinking_dot")
+  )
 }
 
